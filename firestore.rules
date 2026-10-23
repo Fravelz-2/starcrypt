@@ -1,0 +1,269 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDocRef() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function userDocExists() {
+      return exists(userDocRef());
+    }
+
+    function userDoc() {
+      return get(userDocRef()).data;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isBanned() {
+      return userDocExists() && userDoc().banned == true;
+    }
+
+    function staffRoleIds() {
+      return request.auth.token.roleIds != null
+        ? request.auth.token.roleIds
+        : (request.auth.token.admin == true ? ['superadmin'] : []);
+    }
+
+    function hasStaffRole(roleId) {
+      return isSignedIn() && staffRoleIds().hasAny([roleId]);
+    }
+
+    function isSuperadminStaff() {
+      return hasStaffRole('superadmin');
+    }
+
+    function isStaff() {
+      return isSignedIn() && staffRoleIds().size() > 0;
+    }
+
+    function isAdmin() {
+      return isStaff();
+    }
+
+    function canStaffReadOrders() {
+      return isSuperadminStaff() || hasStaffRole('support');
+    }
+
+    function canStaffReadEscrows() {
+      return isSuperadminStaff() || hasStaffRole('support');
+    }
+
+    function canStaffReadPayouts() {
+      return isSuperadminStaff() || hasStaffRole('finance');
+    }
+
+    function canStaffReadUsers() {
+      return isSuperadminStaff() || hasStaffRole('support');
+    }
+
+    function canStaffReadSellers() {
+      return isSuperadminStaff() || hasStaffRole('support');
+    }
+
+    function canStaffReadReports() {
+      return isSuperadminStaff() || hasStaffRole('moderator');
+    }
+
+    function canStaffReadListingsAdmin() {
+      return isSuperadminStaff() || hasStaffRole('moderator');
+    }
+
+    function hasAssignedRole(roleId) {
+      return userDocExists() && userDoc().assignedRoleIds.hasAny([roleId]);
+    }
+
+    function hasLegacyRole(roleId) {
+      return userDocExists() && userDoc().roles.hasAny([roleId]);
+    }
+
+    function isSellerOf(sellerId) {
+      return isSignedIn() && userDocExists() && userDoc().sellerId == sellerId;
+    }
+
+    function hasBuyerRole() {
+      return isSignedIn() && !isBanned() && (
+        hasAssignedRole('buyer')
+        || hasLegacyRole('buyer')
+        || hasLegacyRole('both')
+      );
+    }
+
+    function hasSellerRole() {
+      return isSignedIn() && !isBanned() && (
+        hasAssignedRole('seller')
+        || hasLegacyRole('seller')
+        || hasLegacyRole('both')
+      );
+    }
+
+    function immutableUserIdentityFields() {
+      return request.resource.data.identityStatus == resource.data.identityStatus
+        && request.resource.data.identityProvider == resource.data.identityProvider
+        && request.resource.data.identityExternalId == resource.data.identityExternalId
+        && request.resource.data.identitySubmittedAt == resource.data.identitySubmittedAt
+        && request.resource.data.identityReviewedAt == resource.data.identityReviewedAt
+        && request.resource.data.identityRejectionReason == resource.data.identityRejectionReason
+        && request.resource.data.identityCountry == resource.data.identityCountry
+        && request.resource.data.identityRegion == resource.data.identityRegion
+        && request.resource.data.identityConsentAt == resource.data.identityConsentAt;
+    }
+
+    function immutableUserAuthFields() {
+      return request.resource.data.roles == resource.data.roles
+        && request.resource.data.assignedRoleIds == resource.data.assignedRoleIds
+        && request.resource.data.directPermissions == resource.data.directPermissions
+        && request.resource.data.permissionVersion == resource.data.permissionVersion
+        && request.resource.data.sellerId == resource.data.sellerId
+        && request.resource.data.firebaseUid == resource.data.firebaseUid
+        && request.resource.data.banned == resource.data.banned
+        && immutableUserIdentityFields();
+    }
+
+    function immutableSellerTrustFields() {
+      return request.resource.data.verified == resource.data.verified
+        && request.resource.data.rating == resource.data.rating
+        && request.resource.data.reviewCount == resource.data.reviewCount
+        && request.resource.data.salesCount == resource.data.salesCount
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.slug == resource.data.slug
+        && request.resource.data.identityStatus == resource.data.identityStatus
+        && request.resource.data.identityCountry == resource.data.identityCountry;
+    }
+
+    match /roles/{id} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+
+    match /categories/{id} {
+      allow read: if isSignedIn();
+      allow create: if hasSellerRole()
+        && request.resource.data.id == id
+        && request.resource.data.slug is string
+        && request.resource.data.name is string
+        && request.resource.data.icon is string;
+      allow update, delete: if isSuperadminStaff();
+    }
+
+    match /users/{uid} {
+      allow read: if !isBanned() && (isOwner(uid) || canStaffReadUsers());
+      allow create: if isOwner(uid) && !isBanned();
+      allow update: if !isBanned() && (isSuperadminStaff() || (isOwner(uid) && immutableUserAuthFields()));
+      allow delete: if isSuperadminStaff();
+    }
+
+    match /sellers/{sellerId} {
+      allow read: if resource.data.ownerId != null || canStaffReadSellers();
+      allow create: if hasSellerRole()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.id == sellerId;
+      allow update: if isSuperadminStaff()
+        || (isSellerOf(sellerId) && immutableSellerTrustFields());
+      allow delete: if isSuperadminStaff();
+    }
+
+    match /listings/{id} {
+      allow read: if resource.data.status == 'active' || canStaffReadListingsAdmin()
+        || (isSignedIn() && !isBanned() && userDocExists() && resource.data.sellerId == userDoc().sellerId);
+      allow create: if hasSellerRole()
+        && request.resource.data.sellerId == userDoc().sellerId;
+      allow update: if canStaffReadListingsAdmin()
+        || (isSignedIn()
+          && !isBanned()
+          && userDocExists()
+          && resource.data.sellerId == userDoc().sellerId
+          && request.resource.data.sellerId == resource.data.sellerId
+          && request.resource.data.status == resource.data.status);
+      allow delete: if canStaffReadListingsAdmin();
+    }
+
+    match /orders/{id} {
+      allow read: if isSignedIn() && !isBanned() && (
+        resource.data.buyerId == request.auth.uid
+        || (userDocExists() && resource.data.sellerId == userDoc().sellerId)
+        || canStaffReadOrders()
+      );
+      allow write: if false;
+    }
+
+    match /payments/{id} {
+      allow read: if isSignedIn() && !isBanned() && (
+        resource.data.buyerId == request.auth.uid
+        || resource.data.sellerId == userDoc().sellerId
+        || canStaffReadOrders()
+      );
+      allow write: if false;
+    }
+
+    match /escrows/{id} {
+      allow read: if isSignedIn() && !isBanned() && (
+        resource.data.buyerId == request.auth.uid
+        || (userDocExists() && resource.data.sellerId == userDoc().sellerId)
+        || canStaffReadEscrows()
+      );
+      allow write: if false;
+    }
+
+    match /payouts/{id} {
+      allow read: if isSignedIn() && !isBanned() && (
+        (userDocExists() && resource.data.sellerId == userDoc().sellerId) || canStaffReadPayouts()
+      );
+      allow write: if false;
+    }
+
+    match /carts/{uid} {
+      allow read, write: if isOwner(uid) && !isBanned();
+    }
+
+    match /seller_reviews/{id} {
+      allow read: if isSignedIn() && !isBanned();
+      allow write: if false;
+    }
+
+    match /admin_audit/{id} {
+      allow read, write: if isSuperadminStaff();
+    }
+
+    match /metrics_daily/{id} {
+      allow read: if isSuperadminStaff();
+      allow write: if false;
+    }
+
+    match /content_reports/{id} {
+      allow read: if canStaffReadReports();
+      allow write: if false;
+    }
+
+    match /data_deletion_requests/{id} {
+      allow read: if canStaffReadReports();
+      allow write: if false;
+    }
+
+    function isPartyToDispute(disputeId) {
+      let dispute = get(/databases/$(database)/documents/disputes/$(disputeId)).data;
+      return isSignedIn() && !isBanned() && (
+        dispute.buyerId == request.auth.uid
+        || (userDocExists() && dispute.sellerId == userDoc().sellerId)
+        || canStaffReadOrders()
+      );
+    }
+
+    match /disputes/{disputeId} {
+      allow read: if isPartyToDispute(disputeId);
+      allow write: if false;
+
+      match /messages/{msgId} {
+        allow read: if isPartyToDispute(disputeId);
+        allow write: if false;
+      }
+    }
+  }
+}

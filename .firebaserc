@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "starcrypt-fb64b",
+    "rules": "starcrypt-rules-test"
+  }
+}
