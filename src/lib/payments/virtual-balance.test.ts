@@ -5,7 +5,9 @@ import {
   openAssignedWallet,
   planVirtualRefund,
   planVirtualSpend,
+  planVirtualTopUp,
   roundEur,
+  VIRTUAL_TOP_UP_MAX,
 } from "@/lib/payments/virtual-balance";
 
 describe("virtual balance", () => {
@@ -78,5 +80,50 @@ describe("virtual balance", () => {
     expect(refunded.wallet.balanceEur).toBe(ASSIGNED_VIRTUAL_BALANCE_EUR);
     expect(refunded.entry.state).toBe("refunded");
     expect(refunded.entry.amountEur).toBe(25);
+  });
+
+  it("adds a figure in any currency up to one million", () => {
+    const { wallet } = openAssignedWallet("2026-10-24T00:00:00.000Z");
+    const added = planVirtualTopUp({
+      wallet,
+      sourceAmount: VIRTUAL_TOP_UP_MAX,
+      sourceCurrency: "COP",
+      amountEur: 238.1,
+      now: "2026-10-24T00:01:00.000Z",
+      entryId: "add-1",
+    });
+
+    expect(added.ok).toBe(true);
+    if (!added.ok) return;
+    expect(added.wallet.balanceEur).toBe(roundEur(ASSIGNED_VIRTUAL_BALANCE_EUR + 238.1));
+    expect(added.wallet.assignedEur).toBe(ASSIGNED_VIRTUAL_BALANCE_EUR);
+    expect(added.entry.state).toBe("added");
+    expect(added.entry.sourceAmount).toBe(VIRTUAL_TOP_UP_MAX);
+    expect(added.entry.sourceCurrency).toBe("COP");
+    expect(wallet.balanceEur).toBe(ASSIGNED_VIRTUAL_BALANCE_EUR);
+  });
+
+  it("rejects a top-up of zero or above one million", () => {
+    const { wallet } = openAssignedWallet("2026-10-24T00:00:00.000Z");
+    expect(
+      planVirtualTopUp({
+        wallet,
+        sourceAmount: 0,
+        sourceCurrency: "USD",
+        amountEur: 0,
+        now: "2026-10-24T00:01:00.000Z",
+        entryId: "add-0",
+      }).ok,
+    ).toBe(false);
+    expect(
+      planVirtualTopUp({
+        wallet,
+        sourceAmount: VIRTUAL_TOP_UP_MAX + 0.01,
+        sourceCurrency: "EUR",
+        amountEur: VIRTUAL_TOP_UP_MAX + 0.01,
+        now: "2026-10-24T00:01:00.000Z",
+        entryId: "add-over",
+      }),
+    ).toMatchObject({ ok: false, code: "above_limit" });
   });
 });

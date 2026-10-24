@@ -6,7 +6,7 @@ import {
   LayoutDashboardIcon,
 } from "lucide-react";
 
-import { MarketplaceScopeNote } from "@/features/payments/MarketplaceScopeNote";
+import { MarketplaceScopeDialog } from "@/features/home/MarketplaceScopeDialog";
 
 import { ListingCard } from "@/features/listings/components/ListingCard";
 import { CategoryIcon } from "@/features/listings/components/CategoryIcon";
@@ -73,9 +73,7 @@ export async function HomePage() {
               <Button asChild variant="secondary" size="lg">
                 <Link href="/explorar?destacados=1">Ver ofertas</Link>
               </Button>
-            </div>
-            <div className="mt-6 max-w-lg">
-              <MarketplaceScopeNote />
+              <MarketplaceScopeDialog />
             </div>
             <p className="mt-6 text-sm text-sc-text-muted">
               ¿Quieres vender?{" "}

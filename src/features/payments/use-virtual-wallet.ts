@@ -42,6 +42,39 @@ export function useVirtualWallet() {
     setWallet((await res.json()) as VirtualWalletView);
   }, [user]);
 
+  const addFunds = useCallback(
+    async (amount: number, currency: string) => {
+      if (!user) {
+        return { ok: false as const, error: "Inicia sesión para agregar saldo." };
+      }
+
+      setLoading(true);
+      setError(null);
+      const token = await getIdToken();
+      const res = await fetch("/api/payments/virtual-balance", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ amount, currency }),
+      });
+      setLoading(false);
+
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        return {
+          ok: false as const,
+          error: body?.error ?? "No se pudo agregar el saldo virtual.",
+        };
+      }
+
+      setWallet((await res.json()) as VirtualWalletView);
+      return { ok: true as const };
+    },
+    [user],
+  );
+
   useEffect(() => {
     queueMicrotask(() => {
       void reload();
@@ -53,6 +86,7 @@ export function useVirtualWallet() {
     loading,
     error,
     reload,
+    addFunds,
     signedIn: Boolean(user),
     authLoading: isLoading,
   };

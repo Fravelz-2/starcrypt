@@ -2,15 +2,28 @@ import "server-only";
 
 import type { Firestore } from "firebase-admin/firestore";
 
+import { isFiatCurrency } from "@/data/fiat-currencies";
 import { getAdminDb } from "@/lib/firebase/admin";
+import { getFxRates, roundFiatAmount, toEurAmount } from "@/lib/fx/rates";
 import {
   openAssignedWallet,
   planVirtualRefund,
   planVirtualSpend,
+  planVirtualTopUp,
   roundEur,
   type VirtualLedgerEntry,
   type VirtualWallet,
 } from "@/lib/payments/virtual-balance";
+
+export class VirtualTopUpError extends Error {
+  readonly code: "invalid_amount" | "above_limit" | "zero_credit" | "unknown_currency";
+
+  constructor(code: VirtualTopUpError["code"]) {
+    super(code);
+    this.name = "VirtualTopUpError";
+    this.code = code;
+  }
+}
 
 export class InsufficientVirtualBalanceError extends Error {
   readonly code = "INSUFFICIENT_VIRTUAL_BALANCE" as const;
@@ -71,6 +84,57 @@ export async function readVirtualWallet(
     (doc) => ({ id: doc.id, ...doc.data() }) as VirtualLedgerEntry,
   );
   return { wallet: current, ledger };
+}
+
+export async function creditVirtualBalance(
+  input: { uid: string; amount: number; currency: string },
+  db: Firestore = getAdminDb(),
+): Promise<{ wallet: VirtualWallet; ledger: VirtualLedgerEntry[] }> {
+  if (!isFiatCurrency(input.currency)) {
+    throw new VirtualTopUpError("unknown_currency");
+  }
+
+  const sourceAmount = roundFiatAmount(input.amount, input.currency);
+  const rates = await getFxRates();
+  const amountEur = roundEur(toEurAmount(sourceAmount, input.currency, rates));
+  const userRef = db.collection("users").doc(input.uid);
+  const now = new Date().toISOString();
+
+  await db.runTransaction(async (transaction) => {
+    const userSnap = await transaction.get(userRef);
+    let wallet = isWallet(userSnap.data()?.virtualWallet)
+      ? userSnap.data()?.virtualWallet
+      : null;
+    if (!wallet) {
+      const opened = openAssignedWallet(now, entryId("assign"));
+      wallet = opened.wallet;
+      transaction.set(userRef, { virtualWallet: opened.wallet }, { merge: true });
+      transaction.set(
+        userRef.collection("virtual_ledger").doc(opened.entry.id),
+        opened.entry,
+      );
+    }
+
+    const topped = planVirtualTopUp({
+      wallet,
+      sourceAmount,
+      sourceCurrency: input.currency,
+      amountEur,
+      now,
+      entryId: entryId("add"),
+    });
+    if (!topped.ok) {
+      throw new VirtualTopUpError(topped.code);
+    }
+
+    transaction.set(userRef, { virtualWallet: topped.wallet }, { merge: true });
+    transaction.set(
+      userRef.collection("virtual_ledger").doc(topped.entry.id),
+      topped.entry,
+    );
+  });
+
+  return readVirtualWallet(input.uid, db);
 }
 
 export async function chargeVirtualBalance(

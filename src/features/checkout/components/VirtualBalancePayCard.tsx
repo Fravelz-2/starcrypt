@@ -21,6 +21,7 @@ type VirtualBalancePayCardProps = {
 
 const LEDGER_LABEL: Record<string, string> = {
   assigned: "Asignado",
+  added: "Agregado",
   spent: "Gastado",
   refunded: "Devuelto",
 };
