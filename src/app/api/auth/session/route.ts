@@ -45,14 +45,6 @@ function authErrorCode(error: unknown): string {
   return "verify-failed";
 }
 
-function authErrorDetail(error: unknown): string {
-  const message = error instanceof Error ? error.message : "";
-  return message
-    .replace(/eyJ[A-Za-z0-9_-]{10,}/g, "[jwt]")
-    .replace(/\s+/g, " ")
-    .slice(0, 180);
-}
-
 export async function POST(request: NextRequest) {
   try {
     const { idToken } = (await request.json()) as { idToken?: string };
@@ -73,7 +65,6 @@ export async function POST(request: NextRequest) {
         return jsonError("Token inválido", 401, {
           code: authErrorCode(error),
           projectId: configuredProjectId(),
-          detail: authErrorDetail(error),
         });
       }
       response.cookies.set(SESSION_COOKIE, sessionCookie, {
