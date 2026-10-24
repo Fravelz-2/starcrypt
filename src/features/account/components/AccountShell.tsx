@@ -15,7 +15,7 @@ type AccountShellProps = {
 
 export function AccountShell({ children }: AccountShellProps) {
   const pathname = usePathname();
-  const { user, hasPermission, permissionsLoaded } = useAuth();
+  const { user, isLoading, hasPermission, permissionsLoaded } = useAuth();
   const cryptoOn = isCryptoEnabled();
 
   const visibleNav = accountNavItems.filter((item) => {
@@ -37,9 +37,11 @@ export function AccountShell({ children }: AccountShellProps) {
         <p className="text-sm font-medium text-sc-yellow-text">Configuración</p>
         <h1 className="mt-1 text-3xl font-bold text-sc-text">Mi cuenta</h1>
         <p className="mt-2 text-sc-text-muted">
-          {user
-            ? `Sesión activa: ${user.email}`
-            : "Inicia sesión para gestionar compras, ventas y preferencias."}
+          {isLoading
+            ? "Comprobando sesión…"
+            : user
+              ? `Sesión activa: ${user.email}`
+              : "Inicia sesión para gestionar compras, ventas y preferencias."}
         </p>
       </header>
 

@@ -49,7 +49,7 @@ function disputeLoadReducer(
 }
 
 export function DisputeDetailPage({ disputeId, order }: DisputeDetailPageProps) {
-  const { user, hasPermission } = useAuth();
+  const { user, isLoading: authLoading, hasPermission } = useAuth();
   const [loadState, dispatchLoad] = useReducer(disputeLoadReducer, {
     dispute: null,
     loading: true,
@@ -108,6 +108,10 @@ export function DisputeDetailPage({ disputeId, order }: DisputeDetailPageProps) 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  if (authLoading) {
+    return <p className="text-sc-text-muted">Cargando…</p>;
+  }
 
   if (!user) {
     return <p className="text-sc-text-muted">Inicia sesión para ver esta disputa.</p>;

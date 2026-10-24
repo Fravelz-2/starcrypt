@@ -6,6 +6,8 @@ import { CreditCardIcon, LoaderIcon } from "lucide-react";
 import { useDisplayPreferences } from "@/contexts/preferences-context";
 import { CheckoutFeeSummary } from "@/features/checkout/components/CheckoutFeeSummary";
 import { CheckoutProtectionNotice } from "@/features/checkout/components/CheckoutProtectionNotice";
+import { VirtualBalancePayCard } from "@/features/checkout/components/VirtualBalancePayCard";
+import { MarketplaceScopeNote } from "@/features/payments/MarketplaceScopeNote";
 import { useFiatCheckoutHandlers } from "@/features/checkout/hooks/use-fiat-checkout-handlers";
 import {
   fiatCheckoutReducer,
@@ -123,10 +125,13 @@ export function FiatCheckoutForm({ items }: FiatCheckoutFormProps) {
             ].join(" ")}
           >
             {cryptoOn
-              ? `Mercado Pago no está disponible para ${checkoutCurrency}. Configura las credenciales en el servidor o paga con crypto.`
-              : `Mercado Pago no está disponible para ${checkoutCurrency}. Configura las credenciales en el servidor o cambia a una moneda LATAM admitida. Los pagos crypto están aplazados en 2026.`}
+              ? `Mercado Pago no está disponible para ${checkoutCurrency}. Faltan las llaves en el servidor. Puedes pagar con el dinero virtual asignado, o con crypto.`
+              : `Mercado Pago no está disponible para ${checkoutCurrency}. Faltan las llaves en el servidor. Puedes pagar con el dinero virtual asignado.`}
           </p>
         )}
+
+        <VirtualBalancePayCard items={items} totalEur={totalEur} />
+        <MarketplaceScopeNote />
 
         <CheckoutProtectionNotice variant="fiat" />
 

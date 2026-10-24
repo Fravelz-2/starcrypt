@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { ArrowRightIcon, ShieldCheckIcon, ZapIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  CoinsIcon,
+  CreditCardIcon,
+  LayoutDashboardIcon,
+} from "lucide-react";
+
+import { MarketplaceScopeNote } from "@/features/payments/MarketplaceScopeNote";
 
 import { ListingCard } from "@/features/listings/components/ListingCard";
 import { CategoryIcon } from "@/features/listings/components/CategoryIcon";
@@ -42,11 +49,12 @@ export async function HomePage() {
               Marketplace para compradores
             </p>
             <h1 className="mt-3 text-4xl font-bold tracking-tight text-sc-text sm:text-5xl lg:text-6xl">
-              Encuentra lo que buscas, paga como prefieras
+              Marketplace con paneles, Mercado Pago y dinero virtual
             </h1>
             <p className="mt-4 max-w-lg text-lg text-sc-text-muted">
-              Explora miles de productos de vendedores verificados. Paga con tarjeta,
-              transferencia o stablecoins — todo en un solo lugar.
+              Comprador, vendedor y admin sobre el mismo catálogo. Mercado Pago está
+              armado para cobrar de verdad. El dinero virtual se asigna y mueve pedidos
+              y stock según el estado.
             </p>
             <div className="mt-8 flex max-w-md flex-col gap-2 sm:flex-row">
               <ProductSearchInput
@@ -66,6 +74,9 @@ export async function HomePage() {
                 <Link href="/explorar?destacados=1">Ver ofertas</Link>
               </Button>
             </div>
+            <div className="mt-6 max-w-lg">
+              <MarketplaceScopeNote />
+            </div>
             <p className="mt-6 text-sm text-sc-text-muted">
               ¿Quieres vender?{" "}
               <Link
@@ -78,20 +89,21 @@ export async function HomePage() {
           </div>
           <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-1">
             <div className="rounded-lg border border-sc-border bg-sc-surface p-5">
-              <ZapIcon className="size-8 text-sc-yellow-text" />
-              <p className="mt-3 font-semibold text-sc-text">Pagos flexibles</p>
+              <CreditCardIcon className="size-8 text-sc-yellow-text" />
+              <p className="mt-3 font-semibold text-sc-text">Mercado Pago</p>
               <p className="mt-1 text-sm text-sc-text-muted">
-                Tarjeta, transferencia o USDT/USDC en checkout.
+                Preferencia, webhook y pedido. Cobra cuando existan las llaves.
               </p>
             </div>
             <div className="rounded-lg border border-sc-border bg-sc-surface p-5">
-              <ShieldCheckIcon className="size-8 text-sc-positive" />
-              <p className="mt-3 font-semibold text-sc-text">Compra protegida</p>
+              <CoinsIcon className="size-8 text-sc-yellow-text" />
+              <p className="mt-3 font-semibold text-sc-text">Dinero virtual</p>
               <p className="mt-1 text-sm text-sc-text-muted">
-                Escrow en cada transacción hasta confirmar entrega.
+                Se asigna, no se compra. El pedido y el stock cambian de estado.
               </p>
             </div>
             <div className="rounded-lg border border-sc-border bg-sc-surface p-5">
+              <LayoutDashboardIcon className="mb-3 size-8 text-sc-yellow-text" />
               {marketplaceAvailable ? (
                 <>
                   <p className="text-3xl font-bold text-sc-yellow-text">
@@ -147,8 +159,8 @@ export async function HomePage() {
           <h2 className="text-2xl font-bold text-sc-text">Destacados</h2>
           <p className="mt-2 text-sc-text-muted">
             {usingFallback
-              ? "Publicaciones recientes del catálogo."
-              : "Los productos más populares esta semana."}
+              ? "Publicaciones recientes del catálogo. Pagar con dinero virtual baja el stock y marca el pedido como pagado."
+              : "Los productos más populares esta semana. Pagar con dinero virtual baja el stock y marca el pedido como pagado."}
           </p>
           {featured.length === 0 ? (
             <div className="mt-8 rounded-lg border border-sc-border bg-sc-surface px-6 py-10 text-center">

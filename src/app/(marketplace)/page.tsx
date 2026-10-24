@@ -6,9 +6,9 @@ import { HomePage } from "@/features/home/HomePage";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Starcrypt — Marketplace fiat + crypto",
+  title: "Starcrypt — Marketplace con paneles y Mercado Pago",
   description:
-    "Compra y vende con dinero tradicional o criptomonedas en un marketplace C2C seguro, rápido y global.",
+    "Marketplace C2C con paneles de comprador, vendedor y admin, Mercado Pago y dinero virtual asignado.",
   alternates: { canonical: "/" },
 };
 

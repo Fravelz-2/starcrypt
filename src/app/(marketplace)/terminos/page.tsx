@@ -7,6 +7,7 @@ import {
   LEGAL_ENTITY_NAME,
   LEGAL_JURISDICTION,
 } from "@/lib/legal/constants";
+import { MARKETPLACE_SCOPE_NOTE } from "@/content/marketplace-scope";
 import { PLATFORM_FEE_PERCENT } from "@/types/payment";
 
 export const metadata: Metadata = {
@@ -29,6 +30,7 @@ export default function TerminosPage() {
           tecnológico, no como vendedor de los productos listados salvo indicación
           expresa.
         </p>
+        <p>{MARKETPLACE_SCOPE_NOTE}</p>
       </section>
 
       <section>

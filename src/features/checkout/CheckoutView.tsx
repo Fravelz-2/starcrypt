@@ -29,6 +29,8 @@ import {
   PLATFORM_FEE_PERCENT,
 } from "@/types/payment";
 import type { PaymentMethod } from "@/types/marketplace";
+import { MarketplaceScopeNote } from "@/features/payments/MarketplaceScopeNote";
+import { VirtualBalancePayCard } from "@/features/checkout/components/VirtualBalancePayCard";
 import { CreditCardIcon, WalletIcon } from "lucide-react";
 
 const CryptoCheckoutForm = dynamic(
@@ -181,8 +183,8 @@ export function CheckoutView({ assumeAuthenticated = false }: CheckoutViewProps)
           </h1>
           <p className="mt-2 text-sc-text-muted">
             {showCrypto
-              ? "Elige cómo quieres pagar."
-              : "Pago con Mercado Pago (fiat LATAM)."}
+              ? "Elige cómo quieres pagar. El dinero virtual asignado está en la pestaña fiat."
+              : "Pago con Mercado Pago o con dinero virtual asignado."}
           </p>
 
           <div
@@ -227,7 +229,15 @@ export function CheckoutView({ assumeAuthenticated = false }: CheckoutViewProps)
                     )}
                   >
                     Este producto solo aceptaba pago crypto. Crypto está desactivado en
-                    2026; elige un listing con Mercado Pago o contacta al vendedor.
+                    2026. Puedes pagar el precio del catálogo con el dinero virtual
+                    asignado.
+                    <div className="mt-4 grid gap-4">
+                      <VirtualBalancePayCard
+                        items={checkoutItems}
+                        totalEur={totalEur}
+                      />
+                      <MarketplaceScopeNote />
+                    </div>
                   </div>
                 )}
               </CheckoutLegalGate>

@@ -8,9 +8,9 @@
   <img src="docs/assets/banner-youtube.png" alt="Banner dorado de Starcrypt sobre fondo oscuro" width="100%">
 </p>
 
-<p align="center">Catálogo con cuentas, Mercado Pago, CI y pruebas. Repo privado.</p>
+<p align="center">Marketplace con paneles, Mercado Pago y dinero virtual asignado. Repo privado.</p>
 
-El producto privado más serio de esta lista: desplegado en [starcrypt-uvz1.vercel.app](https://starcrypt-uvz1.vercel.app). Para enseñarlo, elige una historia (fiat) y añade una licencia. El código cripto mezcla el relato.
+Desplegado en [starcrypt-uvz1.vercel.app](https://starcrypt-uvz1.vercel.app). La estructura es de un marketplace real. Faltan las llaves de Mercado Pago y la verificación de identidad. El dinero virtual se asigna y pedidos, stock y movimientos cambian de estado.
 
 <p align="center">
   <a href="https://github.com/FraVelz/starcrypt/actions/workflows/ci.yml"><img src="https://github.com/FraVelz/starcrypt/actions/workflows/ci.yml/badge.svg" alt="Estado de CI"></a>
@@ -28,12 +28,12 @@ El producto privado más serio de esta lista: desplegado en [starcrypt-uvz1.verc
 
 ## Características
 
-- Catálogo, cuentas y Mercado Pago.
+- Catálogo, cuentas, paneles, Mercado Pago y dinero virtual asignado.
 - CI en `ci.yml` y `pnpm test`.
 - Marca real: oro `#f0b90b` y `#fcd535` sobre `#1e2329`.
 
 > [!NOTE]
-> Sigue en privado. Enseñarlo pide una historia sola, en fiat, y un archivo de licencia.
+> Sigue en privado. El cobro en vivo espera llaves de Mercado Pago y verificación de identidad. El dinero virtual cubre esa ausencia con datos de respaldo.
 
 ## Tecnologías
 

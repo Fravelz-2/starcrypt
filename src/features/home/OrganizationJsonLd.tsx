@@ -9,8 +9,7 @@ export function OrganizationJsonLd() {
     name: "Starcrypt",
     url: siteUrl,
     logo: `${siteUrl}/icon.png`,
-    description:
-      "Marketplace C2C para comprar y vender con dinero tradicional o criptomonedas.",
+    description: "Marketplace C2C con paneles, Mercado Pago y dinero virtual asignado.",
   };
 
   return (

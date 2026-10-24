@@ -19,5 +19,5 @@ export const SITE_OG_IMAGE = {
   url: "/opengraph-image.png",
   width: 1200,
   height: 630,
-  alt: "Starcrypt — Marketplace fiat + crypto",
+  alt: "Starcrypt — Marketplace con paneles y Mercado Pago",
 } as const;

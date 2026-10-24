@@ -43,8 +43,9 @@ function CryptoPostponedBanner() {
     >
       <p className="font-medium text-sc-yellow-text">Crypto / wallet aplazado (2026)</p>
       <p className="mt-1 text-sc-text-muted">
-        Los pagos activos son solo Mercado Pago fiat. Wallet connect, escrow y balances
-        crypto no forman parte del demo hasta nueva ADR.
+        Mercado Pago está armado y espera sus llaves. El dinero virtual asignado vive en
+        el resumen de la cuenta: no se compra y los pedidos cambian de estado. Wallet
+        connect, escrow y balances crypto siguen aplazados.
       </p>
     </output>
   );

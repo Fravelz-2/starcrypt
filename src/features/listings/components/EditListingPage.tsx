@@ -15,8 +15,16 @@ type EditListingPageProps = {
 };
 
 export function EditListingPage({ listingId, categories }: EditListingPageProps) {
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const { getListingsBySellerId, isLoading } = useUserListings();
+
+  if (authLoading) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-16 text-center text-sc-text-muted">
+        Cargando…
+      </div>
+    );
+  }
 
   if (!user) {
     return (

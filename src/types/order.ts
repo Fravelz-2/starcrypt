@@ -12,6 +12,9 @@ export type OrderStatus =
 
 export type PaymentType = "fiat" | "crypto";
 
+/** Rail de liquidación. Ausente en pedidos viejos de Mercado Pago. */
+export type PaymentRail = "mercadopago" | "virtual";
+
 export type Order = {
   id: string;
   buyerId: string;
@@ -32,6 +35,7 @@ export type Order = {
   cryptoSymbol?: CryptoSymbol;
   paymentType: PaymentType;
   paymentMethod: PaymentMethod;
+  paymentRail?: PaymentRail;
   status: OrderStatus;
   /** True when payment succeeded but inventory could not be decremented. */
   stockConflict?: boolean;

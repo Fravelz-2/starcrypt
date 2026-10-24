@@ -41,7 +41,7 @@ function canOpenDisputeUi(order: Order): boolean {
 
 export function BuyerAccountPage() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const { getBuyerOrders, updateOrderStatus } = useOrders();
   const [reviewedOrderIds, setReviewedOrderIds] = useState<Set<string>>(new Set());
   const [reviewOrder, setReviewOrder] = useState<Order | null>(null);
@@ -62,6 +62,10 @@ export function BuyerAccountPage() {
     },
     [reviewOrder],
   );
+
+  if (authLoading) {
+    return <p className="text-sm text-sc-text-muted">Cargando…</p>;
+  }
 
   if (!user) {
     return (
@@ -139,6 +143,7 @@ export function BuyerAccountPage() {
                         currency: order.currencyFiat,
                       })}{" "}
                       · Cantidad: {order.quantity}
+                      {order.paymentRail === "virtual" ? " · Dinero virtual" : ""}
                     </CardDescription>
                   </div>
                   <OrderStatusBadge status={order.status} />

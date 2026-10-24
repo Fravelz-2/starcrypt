@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { User as FirebaseUser } from "firebase/auth";
+import { useRouter } from "next/navigation";
 
 import {
+  getCurrentFirebaseUser,
   signInWithEmail,
   signInWithGoogle as signInWithGooglePopup,
   signOutUser,
@@ -12,6 +15,10 @@ import {
 import { isFirebaseConfigured } from "@/lib/firebase/enabled";
 import { loadUserProfile } from "@/lib/auth/load-user-profile";
 import { normalizeUserProfile } from "@/lib/auth/display-name";
+import {
+  establishServerSession,
+  SessionSyncError,
+} from "@/lib/auth/establish-server-session";
 import { clearSessionCookie, syncSessionCookie } from "@/lib/auth/session-cookie";
 import { useAuthProfileActions } from "@/contexts/use-auth-profile-actions";
 import { usePermissionsLoader } from "@/hooks/use-permissions";
@@ -22,6 +29,9 @@ import type { User } from "@/types/user";
 export type AuthContextValue = {
   user: User | null;
   isLoading: boolean;
+  /** Cookie `__session` lista para que el servidor reconozca la cuenta. */
+  serverSessionReady: boolean;
+  refreshServerSession: () => Promise<boolean>;
   permissions: Set<Permission>;
   assignedRoleIds: string[];
   directPermissions: Permission[];
@@ -56,11 +66,21 @@ function requireFirebase(): void {
   }
 }
 
+async function syncFirebaseServerSession(user: FirebaseUser): Promise<boolean> {
+  return establishServerSession(user, syncSessionCookie);
+}
+
 export function useAuthProviderValue(): AuthContextValue {
+  const router = useRouter();
+  const refreshRouteRef = useRef(router.refresh);
   const pendingSignupRolesRef = useRef<SignupRolePreference | null>(null);
   const pendingTermsAcceptanceRef = useRef(false);
+  const refreshedUidRef = useRef<string | null>(null);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(() => !isFirebaseConfigured());
+  const [serverSessionReady, setServerSessionReady] = useState(
+    () => !isFirebaseConfigured(),
+  );
 
   const resolveProfile = useCallback(
     async (
@@ -88,27 +108,40 @@ export function useAuthProviderValue(): AuthContextValue {
   );
 
   useEffect(() => {
+    refreshRouteRef.current = router.refresh;
+  }, [router]);
+
+  useEffect(() => {
     if (!isFirebaseConfigured()) {
       return;
     }
 
     const unsubscribe = subscribeToAuthState(async (authUser) => {
       if (!authUser) {
+        refreshedUidRef.current = null;
         setFirebaseUser(null);
+        setServerSessionReady(false);
         setAuthReady(true);
         return;
       }
 
-      const token = await authUser.getIdToken();
-      await Promise.all([
-        syncSessionCookie(token),
-        resolveProfile(
+      try {
+        const synced = await syncFirebaseServerSession(authUser);
+        setServerSessionReady(synced);
+        if (synced && refreshedUidRef.current !== authUser.uid) {
+          refreshedUidRef.current = authUser.uid;
+          refreshRouteRef.current();
+        }
+        await resolveProfile(
           authUser.uid,
           authUser.email ?? "",
           authUser.displayName ?? undefined,
-        ),
-      ]);
-      setAuthReady(true);
+        );
+      } catch {
+        setServerSessionReady(false);
+      } finally {
+        setAuthReady(true);
+      }
     });
 
     return unsubscribe;
@@ -126,8 +159,9 @@ export function useAuthProviderValue(): AuthContextValue {
     async (email: string, password: string) => {
       requireFirebase();
       const credential = await signInWithEmail(email, password);
-      const token = await credential.user.getIdToken();
-      await syncSessionCookie(token);
+      const synced = await syncFirebaseServerSession(credential.user);
+      setServerSessionReady(synced);
+      if (!synced) throw new SessionSyncError();
       await resolveProfile(
         credential.user.uid,
         email,
@@ -148,8 +182,9 @@ export function useAuthProviderValue(): AuthContextValue {
       pendingSignupRolesRef.current = rolePreference;
       pendingTermsAcceptanceRef.current = true;
       const credential = await signUpWithEmail(email, password);
-      const token = await credential.user.getIdToken();
-      await syncSessionCookie(token);
+      const synced = await syncFirebaseServerSession(credential.user);
+      setServerSessionReady(synced);
+      if (!synced) throw new SessionSyncError();
       await resolveProfile(credential.user.uid, email, name, rolePreference);
     },
     [resolveProfile],
@@ -161,8 +196,9 @@ export function useAuthProviderValue(): AuthContextValue {
       pendingSignupRolesRef.current = rolePreference ?? null;
       if (rolePreference) pendingTermsAcceptanceRef.current = true;
       const credential = await signInWithGooglePopup();
-      const token = await credential.user.getIdToken();
-      await syncSessionCookie(token);
+      const synced = await syncFirebaseServerSession(credential.user);
+      setServerSessionReady(synced);
+      if (!synced) throw new SessionSyncError();
 
       const { creationTime, lastSignInTime } = credential.user.metadata;
       const isNewUser = creationTime === lastSignInTime;
@@ -181,8 +217,26 @@ export function useAuthProviderValue(): AuthContextValue {
     requireFirebase();
     await signOutUser();
     await clearSessionCookie();
+    refreshedUidRef.current = null;
+    setServerSessionReady(false);
     setFirebaseUser(null);
   }, []);
+
+  const refreshServerSession = useCallback(async () => {
+    const current = await getCurrentFirebaseUser();
+    if (!current) {
+      setServerSessionReady(false);
+      return false;
+    }
+
+    const synced = await syncFirebaseServerSession(current);
+    setServerSessionReady(synced);
+    if (synced) {
+      refreshedUidRef.current = current.uid;
+      router.refresh();
+    }
+    return synced;
+  }, [router]);
 
   const profileActions = useAuthProfileActions({
     user,
@@ -193,6 +247,8 @@ export function useAuthProviderValue(): AuthContextValue {
     () => ({
       user,
       isLoading,
+      serverSessionReady,
+      refreshServerSession,
       ...permissionsState,
       signIn,
       signUp,
@@ -203,6 +259,8 @@ export function useAuthProviderValue(): AuthContextValue {
     [
       user,
       isLoading,
+      serverSessionReady,
+      refreshServerSession,
       permissionsState,
       signIn,
       signUp,

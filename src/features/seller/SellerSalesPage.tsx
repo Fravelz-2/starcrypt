@@ -18,9 +18,13 @@ function orderTotal(order: Order) {
 }
 
 export function SellerSalesPage() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const { getSellerOrders, updateOrderStatus } = useOrders();
   const cryptoOn = isCryptoEnabled();
+
+  if (isLoading) {
+    return <p className="px-4 py-16 text-center text-sc-text-muted">Cargando…</p>;
+  }
 
   if (!user) {
     return (
@@ -47,7 +51,7 @@ export function SellerSalesPage() {
           Pedidos pagados
         </h2>
         <p className="mt-1 text-sm text-sc-text-muted">
-          Listos para marcar como enviados tras el cobro Mercado Pago.
+          Listos para marcar como enviados tras Mercado Pago o dinero virtual.
         </p>
 
         {paidOrders.length === 0 ? (
@@ -81,6 +85,7 @@ export function SellerSalesPage() {
                       <span className="font-medium">{order.listingTitle}</span>
                       <span className="mt-0.5 block text-xs text-sc-text-muted">
                         Pedido {order.id}
+                        {order.paymentRail === "virtual" ? " · Dinero virtual" : ""}
                       </span>
                     </td>
                     <td className="py-3 pr-4 text-sc-text">

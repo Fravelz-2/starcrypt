@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { MarketplaceScopeNote } from "@/features/payments/MarketplaceScopeNote";
 import { SITE_COPYRIGHT_YEAR } from "@/lib/site-year";
 
 const footerLinks = [
@@ -20,7 +21,7 @@ export function BuyerFooter() {
           <div>
             <p className="text-lg font-bold text-sc-yellow-text">Starcrypt</p>
             <p className="mt-1 text-sm text-sc-text-muted">
-              Compra con fiat o crypto en un marketplace C2C seguro.
+              Marketplace C2C con paneles, Mercado Pago y dinero virtual asignado.
             </p>
           </div>
           <nav
@@ -38,6 +39,7 @@ export function BuyerFooter() {
             ))}
           </nav>
         </div>
+        <MarketplaceScopeNote compact />
         <p className="text-xs text-sc-text-muted">
           © {SITE_COPYRIGHT_YEAR} Starcrypt. Marketplace para compradores.
         </p>

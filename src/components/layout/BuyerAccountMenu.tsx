@@ -64,25 +64,20 @@ export function BuyerAccountMenu({ variant = "buyer" }: BuyerAccountMenuProps) {
     }
 
     return (
-      <div className="flex items-center gap-1">
-        <Button variant="ghost" asChild className="hidden sm:inline-flex">
-          <Link href="/vendedores">Vender</Link>
-        </Button>
-        <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
-          <DialogTrigger asChild>
-            <Button
-              className="size-11 gap-2 sm:h-10 sm:w-auto sm:px-4"
-              aria-label="Ingresar"
-            >
-              <LogInIcon className="size-4" />
-              <span className="hidden sm:inline">Ingresar</span>
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <AuthDialogContent onSuccess={() => setLoginOpen(false)} />
-          </DialogContent>
-        </Dialog>
-      </div>
+      <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
+        <DialogTrigger asChild>
+          <Button
+            className="size-11 gap-2 sm:h-10 sm:w-auto sm:px-4"
+            aria-label="Ingresar"
+          >
+            <LogInIcon className="size-4" />
+            <span className="hidden sm:inline">Ingresar</span>
+          </Button>
+        </DialogTrigger>
+        <DialogContent>
+          <AuthDialogContent onSuccess={() => setLoginOpen(false)} />
+        </DialogContent>
+      </Dialog>
     );
   }
 

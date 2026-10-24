@@ -7,15 +7,16 @@ export const sellerFaqs = [
   {
     question: "¿Puedo cobrar en criptomonedas?",
     answer:
-      "No en 2026. Los cobros activos son solo Mercado Pago (fiat LATAM). " +
-      "Crypto, wallet y escrow están aplazados y no forman parte del producto en producción.",
+      "No en 2026. El cobro real está armado con Mercado Pago y espera las llaves. " +
+      "Mientras tanto el comprador puede pagar con dinero virtual asignado: no se compra, " +
+      "se acredita, y el pedido y el stock cambian de estado. Crypto, wallet y escrow siguen aplazados.",
   },
   {
     question: "¿Cómo funcionan los envíos y el pago?",
     answer:
       "Tú preparas el paquete y gestionas el envío. " +
-      "El comprador paga con Mercado Pago; no hay escrow crypto en producción. " +
-      "Los cobros se gestionan desde el panel de vendedor.",
+      "El comprador paga con Mercado Pago, si hay llaves, o con dinero virtual asignado. " +
+      "No hay escrow crypto en producción. Los cobros se ven en el panel de vendedor.",
   },
   {
     question: "¿Puedo vender y comprar con la misma cuenta?",

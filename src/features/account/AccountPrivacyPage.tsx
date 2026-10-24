@@ -18,11 +18,15 @@ import {
 import { Label } from "@/components/ui/label";
 
 export function AccountPrivacyPage() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  if (isLoading) {
+    return <p className="text-sm text-sc-text-muted">Cargando…</p>;
+  }
 
   if (!user) {
     return (

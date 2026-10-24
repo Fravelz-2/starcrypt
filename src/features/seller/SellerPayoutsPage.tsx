@@ -23,7 +23,7 @@ import { Label } from "@/components/ui/label";
 import { formatFiatPrice } from "@/lib/format-price";
 
 export function SellerPayoutsPage() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const { requestPayout, payouts } = usePayments();
   const { getSellerOrders } = useOrders();
   const queryClient = useQueryClient();
@@ -37,6 +37,10 @@ export function SellerPayoutsPage() {
     queryFn: fetchSellerPayoutBalance,
     enabled: Boolean(sellerId),
   });
+
+  if (isLoading) {
+    return <p className="px-4 py-16 text-center text-sc-text-muted">Cargando…</p>;
+  }
 
   if (!user) {
     return (

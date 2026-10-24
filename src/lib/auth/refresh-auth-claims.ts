@@ -26,8 +26,7 @@ async function ensureAuthClaimsFresh(
   if (claimVersion === serverPermissionVersion) return false;
 
   const token = await user.getIdToken(true);
-  await syncSessionCookie(token);
-  return true;
+  return syncSessionCookie(token);
 }
 
 async function fetchPermissionsPayload(): Promise<PermissionsPayload | null> {

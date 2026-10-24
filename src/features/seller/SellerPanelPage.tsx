@@ -45,7 +45,7 @@ const quickLinks = [
 ];
 
 export function SellerPanelPage() {
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const { getListingsBySellerId } = useUserListings();
   const { getSellerOrders } = useOrders();
 
@@ -62,9 +62,11 @@ export function SellerPanelPage() {
         <div>
           <h1 className="text-3xl font-bold text-sc-text">Panel de vendedor</h1>
           <p className="mt-2 text-sc-text-muted">
-            {user
-              ? `Bienvenido, ${user.name}. Gestiona tu negocio aquí.`
-              : "Inicia sesión para ver métricas de tu tienda."}
+            {authLoading
+              ? "Comprobando sesión…"
+              : user
+                ? `Bienvenido, ${user.name}. Gestiona tu negocio aquí.`
+                : "Inicia sesión para ver métricas de tu tienda."}
           </p>
         </div>
         <Button asChild>

@@ -27,9 +27,13 @@ function countByStatus(listings: Listing[], status: Listing["status"]) {
 }
 
 export function SellerAccountPage() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const { getListingsBySellerId } = useUserListings();
   const { getSellerOrders } = useOrders();
+
+  if (isLoading) {
+    return <p className="text-sm text-sc-text-muted">Cargando…</p>;
+  }
 
   if (!user) {
     return (

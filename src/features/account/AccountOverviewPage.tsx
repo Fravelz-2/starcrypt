@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { accountNavItems } from "@/features/account/account-nav";
 import { ProfileSettingsCard } from "@/features/account/components/ProfileSettingsCard";
+import { VirtualBalanceAccountCard } from "@/features/payments/VirtualBalanceAccountCard";
 import { useAuth } from "@/contexts/auth-context";
 import { canBuy, canSell } from "@/lib/auth/roles";
 import { isCryptoEnabled } from "@/lib/crypto/enabled";
@@ -16,7 +17,7 @@ import {
 } from "@/components/ui/card";
 
 export function AccountOverviewPage() {
-  const { user, hasPermission, permissionsLoaded } = useAuth();
+  const { user, isLoading, hasPermission, permissionsLoaded } = useAuth();
   const cryptoOn = isCryptoEnabled();
 
   const quickLinks = accountNavItems.filter((item) => {
@@ -27,6 +28,10 @@ export function AccountOverviewPage() {
       ? hasPermission("marketplace.buy") || (!permissionsLoaded && canBuy(user))
       : hasPermission("marketplace.sell") || (!permissionsLoaded && canSell(user));
   });
+
+  if (isLoading) {
+    return <p className="text-sm text-sc-text-muted">Cargando…</p>;
+  }
 
   if (!user) {
     return (
@@ -49,6 +54,7 @@ export function AccountOverviewPage() {
   return (
     <div className="space-y-8">
       <ProfileSettingsCard user={user} key={user.id} />
+      <VirtualBalanceAccountCard />
 
       <section className="space-y-4">
         <div>

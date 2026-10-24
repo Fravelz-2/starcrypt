@@ -39,7 +39,7 @@ export function VenderForm({ categories }: VenderFormProps) {
 }
 
 function VenderFormContent({ categories }: VenderFormProps) {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const { publishListing } = useUserListings();
   const router = useRouter();
   const firebaseEnabled = isFirebaseConfigured();
@@ -200,7 +200,11 @@ function VenderFormContent({ categories }: VenderFormProps) {
       )}
       <h1 className="text-3xl font-bold text-sc-text">Publicar listing</h1>
       <p className="mt-2 text-sc-text-muted">
-        {user ? `Publicando como ${user.name}.` : "Inicia sesión para publicar."}
+        {isLoading
+          ? "Comprobando sesión…"
+          : user
+            ? `Publicando como ${user.name}.`
+            : "Inicia sesión para publicar."}
       </p>
 
       <Card className="mt-8">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { MarketplaceScopeNote } from "@/features/payments/MarketplaceScopeNote";
 import { SITE_COPYRIGHT_YEAR } from "@/lib/site-year";
 
 const footerLinks = [
@@ -19,7 +20,8 @@ export function SellerFooter() {
               Starcrypt Vendedores
             </p>
             <p className="mt-1 text-sm text-sc-text-muted">
-              Publica, vende y cobra en fiat o stablecoins.
+              Publica y vende. Mercado Pago espera sus llaves; el dinero virtual ya
+              mueve pedidos.
             </p>
           </div>
           <nav className="flex flex-wrap gap-4">
@@ -34,6 +36,7 @@ export function SellerFooter() {
             ))}
           </nav>
         </div>
+        <MarketplaceScopeNote compact />
         <p className="text-xs text-sc-text-muted">
           © {SITE_COPYRIGHT_YEAR} Starcrypt. Centro de vendedores.
         </p>

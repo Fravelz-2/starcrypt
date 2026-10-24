@@ -1,6 +1,11 @@
 import { FirebaseError } from "firebase/app";
 
+import { SessionSyncError } from "@/lib/auth/establish-server-session";
+
 export function mapFirebaseAuthError(err: unknown, fallback: string): string {
+  if (err instanceof SessionSyncError) {
+    return "La cuenta entró, pero no se pudo guardar la sesión. Recarga e inténtalo de nuevo.";
+  }
   if (err instanceof FirebaseError) {
     switch (err.code) {
       case "auth/email-already-in-use":

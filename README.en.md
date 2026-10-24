@@ -8,9 +8,9 @@
   <img src="docs/assets/banner-youtube.png" alt="Gold Starcrypt banner on a dark background" width="100%">
 </p>
 
-<p align="center">A catalog with accounts, Mercado Pago, CI, and tests. Private repo.</p>
+<p align="center">A marketplace with panels, Mercado Pago, and assigned virtual money. Private repo.</p>
 
-The most serious private product on this list: deployed at [starcrypt-uvz1.vercel.app](https://starcrypt-uvz1.vercel.app). To show it, pick one story (fiat) and add a license. The crypto code mixes the pitch.
+Deployed at [starcrypt-uvz1.vercel.app](https://starcrypt-uvz1.vercel.app). The structure is a real marketplace. Mercado Pago keys and identity verification are still missing. Virtual money is assigned, and orders, stock, and ledger entries change with state.
 
 <p align="center">
   <a href="https://github.com/FraVelz/starcrypt/actions/workflows/ci.yml"><img src="https://github.com/FraVelz/starcrypt/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
@@ -28,12 +28,12 @@ The most serious private product on this list: deployed at [starcrypt-uvz1.verce
 
 ## Features
 
-- Catalog, accounts, and Mercado Pago.
+- Catalog, accounts, panels, Mercado Pago, and assigned virtual money.
 - CI in `ci.yml` and `pnpm test`.
 - Real brand: gold `#f0b90b` and `#fcd535` on `#1e2329`.
 
 > [!NOTE]
-> It is still private. Showing it needs one fiat story and a license file.
+> It is still private. Live charges wait on Mercado Pago keys and identity verification. Virtual money covers that gap with backup data.
 
 ## Tech stack
 

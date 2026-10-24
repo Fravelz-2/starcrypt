@@ -4,10 +4,7 @@ import Link from "next/link";
 
 import { cn } from "@/lib/cn";
 
-const baseLinks = [
-  { href: "/explorar", label: "Explorar" },
-  { href: "/vendedores", label: "Vender" },
-] as const;
+const baseLinks = [{ href: "/explorar", label: "Explorar" }] as const;
 
 type BuyerPrimaryNavProps = {
   className?: string;

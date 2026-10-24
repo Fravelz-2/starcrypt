@@ -40,10 +40,14 @@ const roleOptions: {
 ];
 
 export function RoleSettingsPage() {
-  const { user, updateUserRoles } = useAuth();
+  const { user, isLoading, updateUserRoles } = useAuth();
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  if (isLoading) {
+    return <p className="text-sm text-sc-text-muted">Cargando…</p>;
+  }
 
   if (!user) {
     return (

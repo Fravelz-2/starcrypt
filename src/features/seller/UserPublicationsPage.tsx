@@ -9,8 +9,12 @@ import { resolveUserSellerId } from "@/lib/marketplace/resolve-user-seller-id";
 import { Button } from "@/components/ui/button";
 
 export function UserPublicationsPage() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const { getListingsBySellerId } = useUserListings();
+
+  if (isLoading) {
+    return <p className="px-4 py-16 text-center text-sc-text-muted">Cargando…</p>;
+  }
 
   if (!user) {
     return (

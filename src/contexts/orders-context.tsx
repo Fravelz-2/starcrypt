@@ -110,6 +110,14 @@ export function OrdersProvider({ children }: { children: React.ReactNode }) {
     void loadRemoteOrders();
   }, trackRemote);
 
+  useEffect(() => {
+    function onRefresh() {
+      void loadRemoteOrders();
+    }
+    window.addEventListener("starcrypt:orders-refresh", onRefresh);
+    return () => window.removeEventListener("starcrypt:orders-refresh", onRefresh);
+  }, [loadRemoteOrders]);
+
   const orders = useMemo(
     () =>
       firebaseEnabled
