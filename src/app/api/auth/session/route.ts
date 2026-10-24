@@ -11,7 +11,11 @@ function configuredProjectId(): string | null {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
   if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw) as { project_id?: string };
+    const trimmed = raw.trim();
+    const text = trimmed.startsWith("{")
+      ? trimmed
+      : Buffer.from(trimmed, "base64").toString("utf8");
+    const parsed = JSON.parse(text) as { project_id?: string };
     return parsed.project_id?.trim() || null;
   } catch {
     return null;
@@ -27,6 +31,9 @@ function authErrorCode(error: unknown): string {
   if (message.includes("audience") || message.includes("aud")) {
     return "project-mismatch";
   }
+  if (message.includes("DECODER") || message.includes("1E08010C")) {
+    return "bad-private-key";
+  }
   return "verify-failed";
 }
 
@@ -38,25 +45,18 @@ export async function POST(request: NextRequest) {
     const response = jsonOk({ ok: true });
 
     if (isAdminConfigured()) {
-      const auth = await getAdminAuth();
-      try {
-        const decoded = await auth.verifyIdToken(idToken);
-        if (!decoded.uid) return jsonError("Token inválido", 401);
-      } catch (error) {
-        return jsonError("Token inválido", 401, {
-          code: authErrorCode(error),
-          projectId: configuredProjectId(),
-        });
-      }
-
       let sessionCookie: string;
       try {
+        const auth = await getAdminAuth();
+        const decoded = await auth.verifyIdToken(idToken);
+        if (!decoded.uid) return jsonError("Token inválido", 401);
         sessionCookie = await auth.createSessionCookie(idToken, {
           expiresIn: SESSION_EXPIRES_MS,
         });
       } catch (error) {
-        return jsonError("No se pudo crear la sesión", 400, {
+        return jsonError("Token inválido", 401, {
           code: authErrorCode(error),
+          projectId: configuredProjectId(),
         });
       }
       response.cookies.set(SESSION_COOKIE, sessionCookie, {

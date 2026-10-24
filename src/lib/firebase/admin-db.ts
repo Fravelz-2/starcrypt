@@ -3,11 +3,29 @@ import { getFirestore } from "firebase-admin/firestore";
 
 let adminApp: App | null = null;
 
+function serviceAccountJson(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("{")) return trimmed;
+  return Buffer.from(trimmed, "base64").toString("utf8");
+}
+
+function normalizePrivateKey(value: string): string {
+  const unescaped = value.replace(/\\n/g, "\n").replace(/\r\n/g, "\n").trim();
+  if (unescaped.includes("\n")) return unescaped;
+  const match = unescaped.match(
+    /^-----BEGIN PRIVATE KEY-----(.*)-----END PRIVATE KEY-----$/,
+  );
+  if (!match?.[1]) return unescaped;
+  const body = match[1].replace(/\s+/g, "");
+  const lines = body.match(/.{1,64}/g) ?? [];
+  return `-----BEGIN PRIVATE KEY-----\n${lines.join("\n")}\n-----END PRIVATE KEY-----\n`;
+}
+
 function getServiceAccount() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
   if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw) as {
+    const parsed = JSON.parse(serviceAccountJson(raw)) as {
       project_id?: string;
       client_email?: string;
       private_key?: string;
@@ -16,7 +34,7 @@ function getServiceAccount() {
     return {
       project_id: parsed.project_id.trim(),
       client_email: parsed.client_email.trim(),
-      private_key: parsed.private_key.replace(/\\n/g, "\n").replace(/\r\n/g, "\n"),
+      private_key: normalizePrivateKey(parsed.private_key),
     };
   } catch {
     return null;
