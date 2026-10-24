@@ -2,10 +2,33 @@ import { NextRequest } from "next/server";
 
 import { handleApiError, jsonError, jsonOk } from "@/lib/api/response";
 import { getAdminAuth, isAdminConfigured } from "@/lib/firebase/admin";
-import { verifyIdToken, SESSION_COOKIE } from "@/lib/firebase/server-auth";
+import { SESSION_COOKIE } from "@/lib/firebase/server-auth";
 
 const SESSION_MAX_AGE_SEC = 60 * 60 * 24 * 5;
 const SESSION_EXPIRES_MS = SESSION_MAX_AGE_SEC * 1000;
+
+function configuredProjectId(): string | null {
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as { project_id?: string };
+    return parsed.project_id?.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+function authErrorCode(error: unknown): string {
+  if (typeof error === "object" && error && "code" in error) {
+    const code = (error as { code?: unknown }).code;
+    if (typeof code === "string" && code.length > 0 && code.length < 80) return code;
+  }
+  const message = error instanceof Error ? error.message : "";
+  if (message.includes("audience") || message.includes("aud")) {
+    return "project-mismatch";
+  }
+  return "verify-failed";
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,14 +38,27 @@ export async function POST(request: NextRequest) {
     const response = jsonOk({ ok: true });
 
     if (isAdminConfigured()) {
-      const user = await verifyIdToken(idToken);
-      if (!user) return jsonError("Token inválido", 401);
+      const auth = await getAdminAuth();
+      try {
+        const decoded = await auth.verifyIdToken(idToken);
+        if (!decoded.uid) return jsonError("Token inválido", 401);
+      } catch (error) {
+        return jsonError("Token inválido", 401, {
+          code: authErrorCode(error),
+          projectId: configuredProjectId(),
+        });
+      }
 
-      const sessionCookie = await (
-        await getAdminAuth()
-      ).createSessionCookie(idToken, {
-        expiresIn: SESSION_EXPIRES_MS,
-      });
+      let sessionCookie: string;
+      try {
+        sessionCookie = await auth.createSessionCookie(idToken, {
+          expiresIn: SESSION_EXPIRES_MS,
+        });
+      } catch (error) {
+        return jsonError("No se pudo crear la sesión", 400, {
+          code: authErrorCode(error),
+        });
+      }
       response.cookies.set(SESSION_COOKIE, sessionCookie, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",

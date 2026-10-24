@@ -1,6 +1,3 @@
-/** Firebase only mints a session cookie from an ID token issued in the last 5 minutes. */
-const SESSION_TOKEN_MAX_AGE_MS = 4 * 60 * 1000;
-
 export type SessionTokenUser = {
   getIdToken: (forceRefresh?: boolean) => Promise<string>;
   getIdTokenResult: (forceRefresh?: boolean) => Promise<{
@@ -19,17 +16,11 @@ export class SessionSyncError extends Error {
 export async function establishServerSession(
   user: SessionTokenUser,
   syncSessionCookie: (idToken: string) => Promise<boolean>,
-  now = Date.now,
 ): Promise<boolean> {
-  const current = await user.getIdTokenResult();
-  const issuedAt = Date.parse(current.issuedAtTime);
-  const age = now() - issuedAt;
-  const stale = !Number.isFinite(issuedAt) || age >= SESSION_TOKEN_MAX_AGE_MS;
-
-  const firstToken = stale ? await user.getIdToken(true) : current.token;
+  const firstToken = await user.getIdToken(true);
   if (await syncSessionCookie(firstToken)) return true;
-  if (stale) return false;
 
-  const freshToken = await user.getIdToken(true);
-  return syncSessionCookie(freshToken);
+  const secondToken = await user.getIdToken(true);
+  if (secondToken === firstToken) return false;
+  return syncSessionCookie(secondToken);
 }

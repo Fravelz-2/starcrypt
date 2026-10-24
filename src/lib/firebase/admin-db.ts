@@ -7,10 +7,16 @@ function getServiceAccount() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
   if (!raw) return null;
   try {
-    return JSON.parse(raw) as {
-      project_id: string;
-      client_email: string;
-      private_key: string;
+    const parsed = JSON.parse(raw) as {
+      project_id?: string;
+      client_email?: string;
+      private_key?: string;
+    };
+    if (!parsed.project_id || !parsed.client_email || !parsed.private_key) return null;
+    return {
+      project_id: parsed.project_id.trim(),
+      client_email: parsed.client_email.trim(),
+      private_key: parsed.private_key.replace(/\\n/g, "\n").replace(/\r\n/g, "\n"),
     };
   } catch {
     return null;
@@ -39,7 +45,7 @@ export function getAdminApp(): App {
     credential: cert({
       projectId: serviceAccount.project_id,
       clientEmail: serviceAccount.client_email,
-      privateKey: serviceAccount.private_key.replace(/\\n/g, "\n"),
+      privateKey: serviceAccount.private_key,
     }),
   });
   return adminApp;
