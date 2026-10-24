@@ -26,7 +26,7 @@ El producto privado más serio de esta lista: desplegado en [starcrypt-uvz1.verc
   </a>
 </p>
 
-## ✨ Características
+## Características
 
 - Catálogo, cuentas y Mercado Pago.
 - CI en `ci.yml` y `pnpm test`.
@@ -35,13 +35,13 @@ El producto privado más serio de esta lista: desplegado en [starcrypt-uvz1.verc
 > [!NOTE]
 > Sigue en privado. Enseñarlo pide una historia sola, en fiat, y un archivo de licencia.
 
-## 🛠️ Tecnologías
+## Tecnologías
 
 - **Next.js y React** — la tienda.
 - **Firebase** — cuentas y datos.
 - **pnpm** — scripts, incluido `pnpm test`.
 
-## 🚀 Inicio rápido
+## Inicio rápido
 
 ```bash
 cp .env.example .env.local
@@ -52,14 +52,14 @@ pnpm dev
 > [!IMPORTANT]
 > Sin `.env.local` el arranque no tiene las claves del entorno. CI corre `ci.yml`.
 
-## 📖 Uso
+## Uso
 
 `pnpm test` y `pnpm test:rules` cubren la app y las reglas. El checkout de fiat es la historia que se puede contar.
 
 > [!TIP]
 > Si vas a mostrarlo, recorta el relato al pago en fiat. El código cripto no ayuda a esa frase.
 
-## 🤝 Contribuir
+## Contribuir
 
 > [!CAUTION]
 > No hay licencia. Un repo privado y sin LICENSE no está listo para enseñarse como producto abierto.
@@ -69,6 +69,6 @@ Repositorio de [FraVelz](https://github.com/FraVelz). Sigue siendo privado.
 > [!WARNING]
 > No subas `.env.local`. Mercado Pago y Firebase se configuran fuera de git.
 
-## 📄 Licencia
+## Licencia
 
 Este repositorio no incluye un archivo de licencia.

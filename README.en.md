@@ -26,7 +26,7 @@ The most serious private product on this list: deployed at [starcrypt-uvz1.verce
   </a>
 </p>
 
-## ✨ Features
+## Features
 
 - Catalog, accounts, and Mercado Pago.
 - CI in `ci.yml` and `pnpm test`.
@@ -35,13 +35,13 @@ The most serious private product on this list: deployed at [starcrypt-uvz1.verce
 > [!NOTE]
 > It is still private. Showing it needs one fiat story and a license file.
 
-## 🛠️ Tech stack
+## Tech stack
 
 - **Next.js and React** — the store.
 - **Firebase** — accounts and data.
 - **pnpm** — scripts, including `pnpm test`.
 
-## 🚀 Quick start
+## Quick start
 
 ```bash
 cp .env.example .env.local
@@ -52,14 +52,14 @@ pnpm dev
 > [!IMPORTANT]
 > Without `.env.local` startup has no environment keys. CI runs `ci.yml`.
 
-## 📖 Usage
+## Usage
 
 `pnpm test` and `pnpm test:rules` cover the app and the rules. The fiat checkout is the story you can tell.
 
 > [!TIP]
 > If you show it, cut the pitch down to the fiat payment. The crypto code does not help that sentence.
 
-## 🤝 Contributing
+## Contributing
 
 > [!CAUTION]
 > There is no license. A private repo with no LICENSE is not ready to be shown as an open product.
@@ -69,6 +69,6 @@ Repository by [FraVelz](https://github.com/FraVelz). It is still private.
 > [!WARNING]
 > Do not commit `.env.local`. Mercado Pago and Firebase are configured outside git.
 
-## 📄 License
+## License
 
 This repository does not include a license file.
