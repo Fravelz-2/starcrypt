@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@11.1.1",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -17,6 +20,7 @@
     "test:rules": "firebase emulators:exec --only firestore --project starcrypt-rules-test \"vitest run --config vitest.rules.config.ts\"",
     "mdlint": "markdownlint-cli2 \"**/*.md\" \"#node_modules\" \"#.next\"",
     "react:doctor": "react-doctor . --verbose",
+    "ci": "pnpm run lint && pnpm run typecheck && pnpm run format:check && pnpm run test && pnpm run react:doctor && pnpm run build",
     "lighthouse:local": "unlighthouse --site http://localhost:3000"
   },
   "dependencies": {
