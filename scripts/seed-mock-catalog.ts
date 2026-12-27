@@ -404,8 +404,8 @@ async function writeDocuments(
         writes: writes.map((write) => ({
           update: {
             name: `projects/${PROJECT_ID}/databases/(default)/documents/${write.collection}/${write.id}`,
-            fields: (encodeValue(write.data) as { mapValue: { fields: object } }).mapValue
-              .fields,
+            fields: (encodeValue(write.data) as { mapValue: { fields: object } })
+              .mapValue.fields,
           },
         })),
       }),
@@ -489,7 +489,8 @@ async function main() {
 }
 
 main().catch((error: unknown) => {
-  const message = error instanceof Error ? error.message : "Error al sembrar el catálogo";
+  const message =
+    error instanceof Error ? error.message : "Error al sembrar el catálogo";
   console.error(message);
   process.exit(1);
 });

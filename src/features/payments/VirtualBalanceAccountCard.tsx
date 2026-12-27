@@ -59,7 +59,9 @@ export function VirtualBalanceAccountCard() {
   const [submitting, setSubmitting] = useState(false);
 
   const parsed = parseAmount(amountRaw);
-  const rounded = Number.isFinite(parsed) ? roundFiatAmount(parsed, currency) : Number.NaN;
+  const rounded = Number.isFinite(parsed)
+    ? roundFiatAmount(parsed, currency)
+    : Number.NaN;
   const eurPreview =
     Number.isFinite(rounded) && rounded > 0 && rounded <= VIRTUAL_TOP_UP_MAX
       ? roundEur(toEurAmount(rounded, currency, rates))

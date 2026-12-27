@@ -95,7 +95,9 @@ describe("virtual balance", () => {
 
     expect(added.ok).toBe(true);
     if (!added.ok) return;
-    expect(added.wallet.balanceEur).toBe(roundEur(ASSIGNED_VIRTUAL_BALANCE_EUR + 238.1));
+    expect(added.wallet.balanceEur).toBe(
+      roundEur(ASSIGNED_VIRTUAL_BALANCE_EUR + 238.1),
+    );
     expect(added.wallet.assignedEur).toBe(ASSIGNED_VIRTUAL_BALANCE_EUR);
     expect(added.entry.state).toBe("added");
     expect(added.entry.sourceAmount).toBe(VIRTUAL_TOP_UP_MAX);
