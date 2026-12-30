@@ -30,7 +30,7 @@ Considerar siempre el **impacto en producción** (usuarios, SEO, seguridad, buil
 1. **Ejecutar comprobaciones automáticas** cuando sea posible (sin saltar hooks ni alterar git config):
    - `pnpm run lint`
    - `pnpm run typecheck`
-   - `pnpm run build` con `NEXT_PUBLIC_SITE_URL` o `VERCEL_URL` apuntando al dominio de despliegue (p. ej. `https://starcrypt-uvz1.vercel.app`)
+   - `pnpm run build` con `NEXT_PUBLIC_SITE_URL` o `VERCEL_URL` apuntando al dominio de despliegue (p. ej. `https://starcrypt-fawn.vercel.app`)
    - Opcional si aporta valor: `pnpm run format:check`, `pnpm react:doctor`
 2. **Revisar el código y la configuración** según las áreas del apartado «Factores y prioridades» (abajo).
 3. **No inventar problemas**: cada hallazgo debe citar archivo/ruta o salida de comando; si algo es hipótesis, marcarlo

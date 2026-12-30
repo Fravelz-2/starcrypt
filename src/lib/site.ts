@@ -1,4 +1,4 @@
-const DEFAULT_SITE_URL = "https://starcrypt-uvz1.vercel.app";
+const DEFAULT_SITE_URL = "https://starcrypt-fawn.vercel.app";
 
 export function getSiteUrl(): string {
   const fromEnv = process.env.NEXT_PUBLIC_SITE_URL;

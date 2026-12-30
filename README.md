@@ -10,7 +10,7 @@
 
 <p align="center">Marketplace con paneles, Mercado Pago y dinero virtual asignado. Repo privado.</p>
 
-Desplegado en [starcrypt-uvz1.vercel.app](https://starcrypt-uvz1.vercel.app). La estructura es de un marketplace real. Faltan las llaves de Mercado Pago y la verificación de identidad. El dinero virtual se asigna y pedidos, stock y movimientos cambian de estado.
+Desplegado en [starcrypt-fawn.vercel.app](https://starcrypt-fawn.vercel.app). La estructura es de un marketplace real. Faltan las llaves de Mercado Pago y la verificación de identidad. El dinero virtual se asigna y pedidos, stock y movimientos cambian de estado.
 
 <p align="center">
   <a href="https://github.com/FraVelz/starcrypt/actions/workflows/ci.yml"><img src="https://github.com/FraVelz/starcrypt/actions/workflows/ci.yml/badge.svg" alt="Estado de CI"></a>

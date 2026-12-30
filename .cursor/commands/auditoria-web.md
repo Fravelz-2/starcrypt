@@ -35,7 +35,7 @@ Entregar un informe **accionable** en cuatro ejes, ordenado por **prioridad** (P
 1. **Comprobaciones automáticas** (sin saltar hooks ni alterar git config):
    - `pnpm run lint`
    - `pnpm run typecheck`
-   - `pnpm run build` con `NEXT_PUBLIC_SITE_URL=https://starcrypt-uvz1.vercel.app` (como en CI)
+   - `pnpm run build` con `NEXT_PUBLIC_SITE_URL=https://starcrypt-fawn.vercel.app` (como en CI)
    - `pnpm audit` (CVE en dependencias; reportar solo hallazgos reales)
    - Opcional si aporta valor: `pnpm run format:check`, `pnpm run react:doctor`, `pnpm run lighthouse:local` (requiere `pnpm dev` en :3000)
 2. **Revisión dirigida del código** según las checklists de cada eje (abajo).

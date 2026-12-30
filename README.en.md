@@ -10,7 +10,7 @@
 
 <p align="center">A marketplace with panels, Mercado Pago, and assigned virtual money. Private repo.</p>
 
-Deployed at [starcrypt-uvz1.vercel.app](https://starcrypt-uvz1.vercel.app). The structure is a real marketplace. Mercado Pago keys and identity verification are still missing. Virtual money is assigned, and orders, stock, and ledger entries change with state.
+Deployed at [starcrypt-fawn.vercel.app](https://starcrypt-fawn.vercel.app). The structure is a real marketplace. Mercado Pago keys and identity verification are still missing. Virtual money is assigned, and orders, stock, and ledger entries change with state.
 
 <p align="center">
   <a href="https://github.com/FraVelz/starcrypt/actions/workflows/ci.yml"><img src="https://github.com/FraVelz/starcrypt/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
